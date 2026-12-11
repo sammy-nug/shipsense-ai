@@ -29,7 +29,7 @@ resolver.define('getDeliveryOverview', async () => {
   try {
     for (let pageNumber = 0; pageNumber < maxPages; pageNumber += 1) {
       const requestBody = {
-        jql: 'ORDER BY updated DESC',
+        jql: 'project = SHIP ORDER BY updated DESC',
         maxResults: pageSize,
         fields: requestedFields
       };
@@ -51,15 +51,18 @@ resolver.define('getDeliveryOverview', async () => {
       );
 
       if (!response.ok) {
-        console.error(
-          'Jira issue search failed:',
-          response.status
-        );
+ 	 const errorBody = await response.text();
 
-        throw new Error(
-          `Jira returned an error (${response.status}). Check your Jira permissions and app installation.`
-        );
-      }
+ 	 console.error(
+	   'Jira issue search failed:',
+   	   response.status,
+   	   errorBody
+ 	 );
+
+ 	 throw new Error(
+   	   `Jira returned an error (${response.status}): ${errorBody}`
+ 	 );
+	}
 
       const page = await response.json();
       allIssues.push(...(page.issues || []));
