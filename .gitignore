@@ -3,3 +3,7 @@ node_modules/
 
 /.forge/
 static/main-custom-ui/build/
+
+# Temporary backup files
+*.backup
+*.pre-*
